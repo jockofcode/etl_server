@@ -6,6 +6,8 @@ require "digest"
 require_relative "../services/smb_client"
 
 class FilesController < ApplicationController
+  HOME_QUOTA = 5 * 1024 * 1024 * 1024 # 5 GB in bytes
+
   TEXT_PREVIEW_EXTS = %w[
     txt md log csv
     rb py js ts jsx tsx html css json yml yaml sh go rs swift
@@ -41,6 +43,10 @@ class FilesController < ApplicationController
     safe_name = File.basename(uploaded.original_filename)
     if safe_name.blank? || safe_name.start_with?(".")
       render json: { error: "Invalid filename" }, status: :bad_request and return
+    end
+
+    if home_dir_size + uploaded.size > HOME_QUOTA
+      render json: { error: "Upload would exceed your 5 GB storage limit. For large files, please use your NAS storage instead." }, status: :unprocessable_entity and return
     end
 
     dest_dir = resolve_dir(params[:path])
@@ -590,6 +596,12 @@ class FilesController < ApplicationController
   end
 
   private
+
+  def home_dir_size
+    total = 0
+    Find.find(current_user_dir.to_s) { |p| total += (File.size(p) rescue 0) unless File.directory?(p) }
+    total
+  end
 
   def generate_text_thumb(source_path, dest_path)
     snippet = File.readlines(source_path, encoding: "utf-8:binary", invalid: :replace, undef: :replace)

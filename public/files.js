@@ -752,7 +752,15 @@ function winUploadFiles(winId, files) {
       xhr.open('POST', '/upload?path=' + encodeURIComponent(ws.path));
     }
     xhr.upload.onprogress = ev => { if (ev.lengthComputable) toastFill.style.width = (ev.loaded / ev.total * 100) + '%'; };
-    xhr.onloadend = () => { i++; next(); };
+    xhr.onloadend = () => {
+      if (xhr.status >= 400) {
+        toast.classList.remove('visible');
+        try { alert((JSON.parse(xhr.responseText).error) || 'Upload failed'); } catch { alert('Upload failed'); }
+        loadWindow(winId, ws.path);
+        return;
+      }
+      i++; next();
+    };
     xhr.send(form);
   }
   next();
