@@ -10,6 +10,8 @@ module Admin
     end
 
     # POST /admin/users
+    # Creates a user without a password; they link to their sso account on
+    # their first sso sign-in by matching email or username.
     def create
       user = User.new(user_params)
       if user.save
@@ -22,10 +24,7 @@ module Admin
     # PATCH /admin/users/:id
     def update
       user = User.find(params[:id])
-      attrs = user_params
-      attrs.delete(:password) if attrs[:password].blank?
-      attrs.delete(:password_confirmation) if attrs[:password_confirmation].blank?
-      if user.update(attrs)
+      if user.update(user_params)
         render json: user_json(user)
       else
         render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
@@ -50,7 +49,7 @@ module Admin
     end
 
     def user_params
-      params.require(:user).permit(:email, :password, :password_confirmation, :username, :is_admin)
+      params.require(:user).permit(:email, :username, :is_admin)
     end
 
     def user_json(user)
@@ -59,6 +58,7 @@ module Admin
         email: user.email,
         username: user.username,
         is_admin: user.is_admin,
+        sso_linked: user.sso_sub.present?,
         created_at: user.created_at
       }
     end

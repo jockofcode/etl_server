@@ -5,17 +5,11 @@ RSpec.describe "Files NAS accounts", type: :request do
   let!(:user) do
     create(:user,
            email: "files-nas@example.com",
-           password: "password123",
-           password_confirmation: "password123",
            username: "files-user")
   end
 
   let(:browser_headers) { { "Cookie" => browser_cookie } }
-  let(:browser_cookie) do
-    post "/auth/login", params: { email: user.email, password: "password123" }, as: :json
-    expect(response).to have_http_status(:ok)
-    response.headers.fetch("Set-Cookie")
-  end
+  let(:browser_cookie) { browser_cookie_for(user) }
 
   describe "GET /__fh/nas/status" do
     it "syncs legacy NAS credentials into linked accounts" do

@@ -4,17 +4,13 @@ RSpec.describe "Files", type: :request do
   let!(:user) do
     create(:user,
            email: "files@example.com",
-           password: "password123",
-           password_confirmation: "password123",
            username: "files-user")
   end
 
   describe "GET /__fh/" do
     it "renders inline CSS and JS for the files host page" do
-      post "/auth/login", params: { email: user.email, password: "password123" }, as: :json
+      cookie = browser_cookie_for(user)
 
-      expect(response).to have_http_status(:ok)
-      cookie = response.headers["Set-Cookie"]
       expect(cookie).to include("_etl_browser_uid")
 
       get "/__fh/", headers: { "Cookie" => cookie }

@@ -24,22 +24,25 @@ RSpec.describe User, type: :model do
       expect(user).not_to be_valid
     end
 
-    it "is invalid with a password shorter than 8 characters" do
-      user.password = "short"
-      user.password_confirmation = "short"
-      expect(user).not_to be_valid
-    end
-  end
+    it "saves without a password, since sign-in goes through sso" do
+      # Arrange
+      passwordless = build(:user, email: "nopass@example.com", username: "nopass")
 
-  describe "#authenticate" do
-    let!(:saved_user) { create(:user, password: "correctpassword", password_confirmation: "correctpassword") }
+      # Act
+      saved = passwordless.save
 
-    it "returns the user when the password is correct" do
-      expect(saved_user.authenticate("correctpassword")).to eq(saved_user)
+      # Assert
+      expect(saved).to be true
+      expect(passwordless.reload.password_digest).to be_nil
     end
 
-    it "returns false when the password is wrong" do
-      expect(saved_user.authenticate("wrongpassword")).to be false
+    it "is invalid with a duplicate sso_sub" do
+      # Arrange
+      create(:user, sso_sub: "sub-1")
+      user.sso_sub = "sub-1"
+
+      # Act / Assert
+      expect { user.save!(validate: false) }.to raise_error(ActiveRecord::RecordNotUnique)
     end
   end
 

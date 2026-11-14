@@ -4,8 +4,6 @@ RSpec.describe NasCopyJob, type: :job do
   let!(:user) do
     create(:user,
            email: "nas-copy-job@example.com",
-           password: "password123",
-           password_confirmation: "password123",
            username: "nas-copy-job-user")
   end
 

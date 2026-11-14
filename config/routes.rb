@@ -41,14 +41,15 @@ Rails.application.routes.draw do
     delete "/nas/delete/*path",    to: "files#nas_destroy",       format: false
     get  "/nas/transfers",        to: "files#nas_transfers"
     get  "/nas/thumb/*path",      to: "files#nas_thumb",         format: false
-
-    # User settings
-    patch "/settings/password",   to: "files#settings_password"
   end
 
+  # Browser sign-in is sso only (see Auth::SessionsController).
   namespace :auth do
-    post   "login",  to: "sessions#create"
-    delete "logout", to: "sessions#destroy"
+    get    "sso",      to: "sessions#sso_start"
+    get    "callback", to: "sessions#sso_callback"
+    post   "token",    to: "sessions#token"
+    post   "login",    to: "sessions#create" # retired: answers 410 Gone
+    delete "logout",   to: "sessions#destroy"
   end
 
   resource  :account, only: %i[show update]

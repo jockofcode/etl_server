@@ -47,7 +47,7 @@ HTTP → ApplicationController (CORS, JSON) → JwtAuthenticatable concern
 
 **Node-graph flow structure**: Each flow YAML has a required `START_NODE` key (with `name` and `description`) plus any number of named nodes. Nodes link via `next`, `on_success`/`on_failure` (branching), or `iterator` (looping). `FlowChain` resolves these into an ordered chain.
 
-**Stateless JWT auth**: 24-hour tokens, Bearer scheme. The `JwtAuthenticatable` concern is included in any controller requiring auth. Sessions controller issues/invalidates tokens conceptually (logout is client-side).
+**Sign-in is sso only**: browsers sign in through the household sso server (OpenID Connect, `OidcClient`, env SSO_ISSUER/SSO_CLIENT_ID/SSO_CLIENT_SECRET/APP_URL). The callback links the user by `users.sso_sub` (`User.from_sso`) and sets the signed `_etl_browser_uid` cookie on `.cnxkit.com`; the SPA trades it for a 24-hour JWT at `POST /auth/token`. The `JwtAuthenticatable` concern checks Bearer JWTs on API controllers. Passwords are no longer used; `POST /auth/login` answers 410.
 
 **Schema-as-code**: `CommandSchema` and `TransformSchema` are plain Ruby modules (no DB) that define all valid ETL operations and their parameters. These are what the frontend uses to render flow-building UI.
 
@@ -63,7 +63,10 @@ HTTP → ApplicationController (CORS, JSON) → JwtAuthenticatable concern
 ### Routes
 
 ```
-POST   /auth/login          # → Auth::SessionsController#create
+GET    /auth/sso            # → start sso sign-in (PKCE)
+GET    /auth/callback       # → sso callback, sets browser cookie
+POST   /auth/token          # → browser cookie → JWT
+POST   /auth/login          # → 410 Gone (password sign-in removed)
 DELETE /auth/logout         # → Auth::SessionsController#destroy
 GET    /flows               # list
 POST   /flows               # create

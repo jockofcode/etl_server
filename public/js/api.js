@@ -35,8 +35,17 @@ async function request(method, path, body = null) {
 }
 
 // Auth
-export const login = async (email, password) => {
-  const data = await request('POST', '/auth/login', { email, password });
+// Sign-in happens on the sso server (GET /auth/sso). Afterwards the browser
+// holds a session cookie, which this trades for an API token. Returns null
+// when the browser isn't signed in.
+export const exchangeSession = async () => {
+  const res = await fetch('/auth/token', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Accept': 'application/json' }
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
   setToken(data.token);
   localStorage.setItem(IS_ADMIN_KEY, data.user?.is_admin ? 'true' : 'false');
   return data;

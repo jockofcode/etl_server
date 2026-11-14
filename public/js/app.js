@@ -10,8 +10,8 @@ const app = document.getElementById('app');
 
 on('/login', () => {
   // If already logged in with no pending redirect, skip the login page.
-  // If there's a ?redirect= param, show the form anyway so the user
-  // re-authenticates and gets a fresh session cookie for the subdomain.
+  // If there's a ?redirect= param, show the login page anyway; it follows the
+  // redirect once the browser has a valid session cookie, or offers sso.
   const hasRedirect = new URLSearchParams(window.location.search).has('redirect');
   if (isLoggedIn() && !hasRedirect) { go('/flows'); return; }
   mountLogin(app);

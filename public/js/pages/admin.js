@@ -43,6 +43,7 @@ export async function mount(container) {
             <th>Email</th>
             <th>Username</th>
             <th>Admin</th>
+            <th>SSO</th>
             <th>Created</th>
             <th></th>
           </tr>
@@ -53,6 +54,7 @@ export async function mount(container) {
               <td>${esc(u.email)}</td>
               <td class="token-date">${u.username ? esc(u.username) : '<span class="text-muted">—</span>'}</td>
               <td>${u.is_admin ? '<span class="admin-badge">Admin</span>' : ''}</td>
+              <td class="token-date">${u.sso_linked ? 'Linked' : '<span class="text-muted" title="Links on their first SSO sign-in">Not yet</span>'}</td>
               <td class="token-date">${fmtDate(u.created_at)}</td>
               <td class="token-actions-cell">
                 <button class="btn btn-ghost btn-sm" data-action="edit" data-id="${u.id}">Edit</button>
@@ -113,16 +115,10 @@ function showUserModal(container, user, onSaved) {
             <input class="form-control" id="um-username" value="${esc(user?.username || '')}" placeholder="e.g. jockofcode">
             <p class="field-hint">Lowercase letters, digits, hyphens. Leave blank to clear.</p>
           </div>
-          <div class="form-group">
-            <label class="form-label ${isNew ? 'required' : ''}" for="um-password">Password</label>
-            <input class="form-control" id="um-password" type="password" autocomplete="new-password"
-              placeholder="${isNew ? '' : 'Leave blank to keep current'}">
-          </div>
-          <div class="form-group">
-            <label class="form-label ${isNew ? 'required' : ''}" for="um-password-conf">Confirm Password</label>
-            <input class="form-control" id="um-password-conf" type="password" autocomplete="new-password"
-              placeholder="${isNew ? '' : 'Leave blank to keep current'}">
-          </div>
+          ${isNew ? `<p class="field-hint" style="margin-bottom:1rem">
+            They sign in with SSO. Their account links on their first SSO sign-in
+            when the SSO email or username matches this one.
+          </p>` : ''}
           <div class="form-group">
             <label class="form-label admin-check-label">
               <input type="checkbox" id="um-is-admin" ${user?.is_admin ? 'checked' : ''}>
@@ -150,8 +146,6 @@ function showUserModal(container, user, onSaved) {
     const saveBtn  = root.querySelector('#um-save');
     const email    = root.querySelector('#um-email').value.trim();
     const username = root.querySelector('#um-username').value.trim() || null;
-    const password = root.querySelector('#um-password').value;
-    const passwordConf = root.querySelector('#um-password-conf').value;
     const isAdminCheck = root.querySelector('#um-is-admin').checked;
 
     errEl.classList.add('hidden');
@@ -161,24 +155,9 @@ function showUserModal(container, user, onSaved) {
       errEl.classList.remove('hidden');
       return;
     }
-    if (isNew && !password) {
-      errEl.textContent = 'Password is required.';
-      errEl.classList.remove('hidden');
-      return;
-    }
-    if (password && password !== passwordConf) {
-      errEl.textContent = 'Passwords do not match.';
-      errEl.classList.remove('hidden');
-      return;
-    }
-
     saveBtn.disabled = true;
 
     const payload = { email, username, is_admin: isAdminCheck };
-    if (password) {
-      payload.password = password;
-      payload.password_confirmation = passwordConf;
-    }
 
     try {
       if (isNew) {
