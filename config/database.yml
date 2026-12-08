@@ -6,7 +6,8 @@
 #
 default: &default
   adapter: sqlite3
-  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  # Room for Puma threads plus Solid Queue running in-process (async mode).
+  pool: <%= ENV.fetch("DB_POOL", 15) %>
   timeout: 5000
 
 development:
