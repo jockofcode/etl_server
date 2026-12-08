@@ -19,6 +19,7 @@ gem "jwt", "~> 2.9"
 gem "etl_engine", path: "../etl_engine"
 
 # Use Rack CORS for handling Cross-Origin Resource Sharing (CORS), making cross-origin Ajax possible
+gem "rack-attack"
 gem "rack-cors"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem

@@ -73,5 +73,6 @@ module EtlServer
 
     config.middleware.insert_before ActionDispatch::Static, EtlSubdomainRouter
     config.middleware.use ActionDispatch::Cookies
+    config.middleware.use Rack::Attack
   end
 end
