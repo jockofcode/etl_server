@@ -168,6 +168,16 @@ module TransformSchema
     "x12_decode"     => { category: "encoding", description: "Parses an X12/EDI string into a list of segment arrays", fields: {} },
     "x12_decode_v2"  => { category: "encoding", description: "Alias for x12_decode", fields: {} },
     "x12_encode"     => { category: "encoding", description: "Encodes a list of segment arrays back to an X12 string", fields: {} },
+
+    # ── Script ────────────────────────────────────────────────────────────────
+    "script" => {
+      category: "script",
+      description: "Evaluates an Instalink-style expression against the execution context",
+      fields: {
+        "expression" => field("string", required: true,
+                              description: "Expression string, e.g. MULTIPLY(ADD(price, tax), 1.1)")
+      }
+    },
   }.freeze
 
   module_function
